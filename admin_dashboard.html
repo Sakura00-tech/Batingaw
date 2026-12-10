@@ -30,7 +30,7 @@ body{background:linear-gradient(135deg,#eef9f2 0%,#fff 52%,#fbf8ea 100%);}
 input:focus,select:focus,textarea:focus{border-color:#c9a227 !important;box-shadow:0 0 0 3px rgba(201,162,39,.12) !important;outline:none;}
 </style><script>
 function openPublicPage(e){e.preventDefault();try{const s=JSON.parse(localStorage.getItem("stAugustineAdminSession")||"null");if(s&&s.sessionId){localStorage.setItem("stAugustineCurrentUser",JSON.stringify({user:s.user||"admin",name:s.name||"Administrator",sessionId:s.sessionId}));}}catch(err){}location.href="public_index.html"}
-</script><script>(function(){try{const s=JSON.parse(localStorage.getItem('stAugustineAdminSession')||'null');if(!s||!s.sessionId||!['admin','viewer'].includes(s.role))location.replace('public_login.html')}catch(e){location.replace('public_login.html')}})();</script>
+</script>
 <style>
 /* BUTTON COLOR ONLY */
 button { background:#14532d !important; color:#ffffff !important; border-color:#14532d !important; }
@@ -348,18 +348,35 @@ label{color:#14532d !important;}
 
 <script>
 (function(){
- const session=JSON.parse(localStorage.getItem('stAugustineAdminSession')||'null');
- if(!session || !['admin','viewer'].includes(session.role)){ location.replace('public_login.html'); return; }
- if(session.role==='viewer'){
-   document.addEventListener('DOMContentLoaded',function(){
-     document.querySelectorAll('button, input, select, textarea').forEach(function(el){
-       if(el.closest('a') || el.type==='button' || el.type==='submit' || el.type==='reset' || ['INPUT','SELECT','TEXTAREA'].includes(el.tagName)){ el.disabled=true; }
-     });
-     document.querySelectorAll('[contenteditable="true"]').forEach(function(el){el.contentEditable='false';});
-     document.querySelectorAll('form').forEach(function(f){f.addEventListener('submit',function(e){e.preventDefault();alert('View Only account: editing is not allowed.');});});
-     var note=document.createElement('div'); note.textContent='VIEW ONLY MODE — Editing is disabled'; note.style.cssText='position:fixed;top:8px;right:12px;z-index:9999;background:#14532d;color:#fff;padding:8px 12px;border-radius:8px;font:700 12px Arial'; document.body.appendChild(note);
-   });
+ async function validateDashboardSession(){
+   try {
+     const sb = await window.stAugSupabaseReady;
+     const { data:{session}, error } = await sb.auth.getSession();
+     if(error || !session?.user) throw new Error('No active Supabase session');
+     const { data:profile, error:profileError } = await sb.from('profiles')
+       .select('id,full_name,role').eq('id',session.user.id).maybeSingle();
+     if(profileError) throw profileError;
+     if(!profile || !['admin','viewer'].includes(profile.role)) throw new Error('This account has no dashboard access');
+     localStorage.setItem('stAugustineAdminSession',JSON.stringify({
+       user:session.user.email,name:profile.full_name||session.user.email,
+       role:profile.role,sessionId:session.user.id,loginAt:new Date().toISOString()
+     }));
+     if(profile.role==='viewer') applyViewerMode();
+   } catch(err) {
+     console.warn('Dashboard access check:',err.message);
+     localStorage.removeItem('stAugustineAdminSession');
+     location.replace('public_login.html');
+   }
  }
+ function applyViewerMode(){
+   document.querySelectorAll('button, input, select, textarea').forEach(function(el){
+     if(el.closest('a') || el.type==='button' || el.type==='submit' || el.type==='reset' || ['INPUT','SELECT','TEXTAREA'].includes(el.tagName)){ el.disabled=true; }
+   });
+   document.querySelectorAll('[contenteditable="true"]').forEach(function(el){el.contentEditable='false';});
+   document.querySelectorAll('form').forEach(function(f){f.addEventListener('submit',function(e){e.preventDefault();alert('View Only account: editing is not allowed.');});});
+   var note=document.createElement('div'); note.textContent='VIEW ONLY MODE — Editing is disabled'; note.style.cssText='position:fixed;top:8px;right:12px;z-index:9999;background:#14532d;color:#fff;padding:8px 12px;border-radius:8px;font:700 12px Arial'; document.body.appendChild(note);
+ }
+ document.addEventListener('DOMContentLoaded',validateDashboardSession);
 })();
 </script>
 <script src="supabase-config.js"></script><script src="supabase-auth.js"></script></body></html>

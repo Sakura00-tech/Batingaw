@@ -320,75 +320,22 @@ function togglePassword(){
 // Remove the old built-in demo account from previous versions; public accounts must be admin-created.
 (function(){try{const a=JSON.parse(localStorage.getItem('stAugustineUserAccounts')||'{}');const d=a['parishioner@staaugustine.com'];if(d&&d.password==='Parishioner123'){delete a['parishioner@staaugustine.com'];if(d.mobile)delete a[d.mobile];localStorage.setItem('stAugustineUserAccounts',JSON.stringify(a));}}catch(e){}})();
 
-function userLogin(){
- const id=(document.getElementById('userLogin').value||'').trim().toLowerCase();
- const pass=(document.getElementById('userPass')?.value||'');
- // Public account
- const userAccounts=JSON.parse(localStorage.getItem('stAugustineUserAccounts')||'{}');
- const publicAccount=userAccounts[id] || null;
- if(publicAccount && publicAccount.password===pass){
-   // Give every public account a stable owner ID shared by its email/mobile aliases.
-   publicAccount.accountId=publicAccount.accountId||('USR-'+Math.random().toString(36).slice(2,12).toUpperCase());
-   const accountKeys=[publicAccount.email,id,publicAccount.mobile].filter(Boolean);
-   accountKeys.forEach(k=>{if(userAccounts[k])userAccounts[k].accountId=publicAccount.accountId;});
-   localStorage.setItem('stAugustineUserAccounts',JSON.stringify(userAccounts));
-   // Attach older cemetery records to their original account when the email matches.
-   try{
-     const cemeteryRows=JSON.parse(localStorage.getItem('stAugustineCemeteryRequests')||'[]');
-     let changed=false;
-     const accountIdentifiers=[publicAccount.email,publicAccount.mobile,id].filter(Boolean).map(v=>String(v).trim().toLowerCase());
-     cemeteryRows.forEach(row=>{
-       const legacyOwner=String(row.ownerEmail||row.user||'').trim().toLowerCase();
-       if(!row.ownerId && accountIdentifiers.includes(legacyOwner)){
-         row.ownerId=publicAccount.accountId;row.ownerEmail=publicAccount.email||id;changed=true;
-       }
-     });
-     if(changed)localStorage.setItem('stAugustineCemeteryRequests',JSON.stringify(cemeteryRows));
-   }catch(e){}
-   const now=new Date(), sessionId=Math.random().toString(36).slice(2,10).toUpperCase();
-   const rows=JSON.parse(localStorage.getItem('stAugustineUserSessions')||'[]');
-   rows.push({user:publicAccount.email||id,sessionId,timeIn:now.toISOString(),timeOut:null});
-   localStorage.setItem('stAugustineUserSessions',JSON.stringify(rows));
-   localStorage.setItem('stAugustineCurrentUser',JSON.stringify({user:publicAccount.email||id,email:publicAccount.email||id,accountId:publicAccount.accountId,name:publicAccount.name||'Parishioner',sessionId,role:'public'}));
-   location.href='public_index.html'; return;
- }
- // Admin and view-only accounts use the same login page.
- const defaults={
-   'admin':{password:'admin123',role:'admin',name:'Administrator'},
-   'viewer':{password:'viewer123',role:'viewer',name:'View Only User'}
- };
- const stored=JSON.parse(localStorage.getItem('stAugustineAdminAccounts')||'{}')||{};
- const accounts=Object.assign({},defaults,stored);
- localStorage.setItem('stAugustineAdminAccounts',JSON.stringify(accounts));
- const adminAccount=accounts[id];
- if(adminAccount && adminAccount.password===pass && ['admin','viewer'].includes(adminAccount.role)){
-   const now=new Date(), sessionId='S-'+Math.random().toString(36).slice(2,8).toUpperCase();
-   localStorage.setItem('stAugustineAdminSession',JSON.stringify({user:id,name:adminAccount.name,role:adminAccount.role,sessionId,loginAt:now.toISOString()}));
-   const arr=JSON.parse(localStorage.getItem('stAugustineAdminHistory')||'[]');
-   arr.push({type:'LOGIN',user:id,name:adminAccount.name,role:adminAccount.role,timestamp:now.toISOString(),date:now.toISOString().slice(0,10),sessionId});
-   localStorage.setItem('stAugustineAdminHistory',JSON.stringify(arr));
-   location.href='admin_dashboard.html'; return;
- }
- alert('Invalid account or password.');
+// All credential checks must go through Supabase Auth. The old localStorage
+// login implementation shadowed window.userLogin from supabase-auth.js.
+function adminLogin(){
+  const email = (document.getElementById('adminEmail')?.value || '').trim();
+  const password = document.getElementById('adminPass')?.value || '';
+  if (!email || !password) { alert('Enter your admin email and password.'); return; }
+  document.getElementById('userLogin').value = email;
+  document.getElementById('userPass').value = password;
+  window.userLogin();
+}
+function closeAdminLogin(){
+  const modal = document.getElementById('adminModal');
+  if (modal) { modal.classList.remove('show'); modal.setAttribute('aria-hidden','true'); }
 }
 
 // Login and logout history are stored locally for this prototype.
-
-function forgotUserPassword(){
- const id=(prompt('Enter your registered email or mobile number:')||'').trim().toLowerCase();
- if(!id)return;
- const accounts=JSON.parse(localStorage.getItem('stAugustineUserAccounts')||'{}');
- const a=accounts[id] || null;
- if(!a){alert('Account not found. Please check your email/mobile or register first.');return;}
- const p=prompt('Enter your new password (minimum 6 characters):')||'';
- if(p.length<6){alert('Password must be at least 6 characters.');return;}
- const c=prompt('Confirm your new password:')||'';
- if(p!==c){alert('Passwords do not match.');return;}
- const key=a.email||id; accounts[key]={...a,password:p,email:a.email||id};
- if(a.mobile)accounts[a.mobile]=accounts[key];
- localStorage.setItem('stAugustineUserAccounts',JSON.stringify(accounts));
- alert('Password reset successful. You can now log in with your new password.');
-}
 
 // Public accounts are created by the administrator only.
 ;

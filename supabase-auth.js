@@ -115,8 +115,31 @@
   window.addEventListener('DOMContentLoaded', async () => {
     try {
       const sb = await ready;
+      // Supabase redirects password-recovery links back to public_login.html.
+      // When a recovery session is detected, securely set a new password here.
+      let recoveryHandled = false;
+      async function completePasswordRecovery(session) {
+        if (recoveryHandled || !session) return;
+        recoveryHandled = true;
+        const next = prompt('Enter your new password (at least 8 characters):');
+        if (!next || next.length < 8) {
+          recoveryHandled = false;
+          alert('Password must contain at least 8 characters. Open the recovery link again to retry.');
+          return;
+        }
+        const { error } = await sb.auth.updateUser({ password: next });
+        if (error) { recoveryHandled = false; alert('Password update failed: ' + error.message); }
+        else { alert('Password updated. You can now sign in with your new password.'); history.replaceState({}, document.title, location.pathname); }
+      }
+      sb.auth.onAuthStateChange((event, session) => {
+        if (event === 'PASSWORD_RECOVERY') completePasswordRecovery(session);
+      });
+      // Fallback for browsers where the recovery event fires before the listener attaches.
+      if (location.hash.includes('type=recovery')) {
+        const { data } = await sb.auth.getSession();
+        if (data?.session) await completePasswordRecovery(data.session);
+      }
       const { data: { session } } = await sb.auth.getSession();
-      // Keep legacy page navigation compatible; this is not an authorization boundary.
       if (session?.user) {
         const p = await profileFor(session.user);
         const role = p.role || 'parishioner';
