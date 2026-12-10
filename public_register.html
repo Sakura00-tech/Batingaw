@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Register | St. Augustine Parish</title>
+<link rel="stylesheet" href="theme-green.css">
+<style>
+:root{--green:#14532d;--pale:#ecfdf3;--line:#c7d5cc;--ink:#173326}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#ecfdf3,#fff);font-family:Arial,sans-serif;color:var(--ink)}
+.wrap{max-width:520px;margin:7vh auto;padding:18px}.card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:26px;box-shadow:0 16px 42px rgba(8,60,42,.1)}
+h1{color:#14532d;font-family:Georgia,serif;font-weight:500}.field{margin:14px 0}.field label{display:block;font-size:12px;font-weight:700;color:#14532d;margin-bottom:6px}
+input{width:100%;padding:13px;border:1px solid #c7d5cc;border-radius:11px;font:inherit}input:focus{outline:3px solid #dcfce7;border-color:#22c55e}
+button{width:100%;padding:13px;border:0;border-radius:11px;background:#14532d;color:#fff;font-weight:700;cursor:pointer;margin-top:8px}a{color:#14532d}
+.note{font-size:12px;color:#52645a;line-height:1.6}
+</style></head><body><main class="wrap"><section class="card"><p style="color:#16804b;font-weight:700;letter-spacing:.1em;font-size:11px">ST. AUGUSTINE PARISH</p><h1>Create Parishioner Account</h1><p class="note">Register using your email address. If email confirmation is enabled in Supabase, confirm your email before logging in.</p>
+<form onsubmit="event.preventDefault();stAugRegister()">
+<div class="field"><label for="regName">Full name</label><input id="regName" autocomplete="name" required></div>
+<div class="field"><label for="regEmail">Email address</label><input id="regEmail" type="email" autocomplete="email" required></div>
+<div class="field"><label for="regPassword">Password (at least 8 characters)</label><input id="regPassword" type="password" autocomplete="new-password" minlength="8" required></div>
+<div class="field"><label for="regConfirm">Confirm password</label><input id="regConfirm" type="password" autocomplete="new-password" minlength="8" required></div>
+<button id="registerBtn" type="submit">Create account</button></form>
+<p class="note" style="margin-top:18px">Already registered? <a href="public_login.html">Log in</a></p>
+<a href="public_index.html" class="note">← Back to parish home</a></section></main>
+<script src="supabase-config.js"></script><script src="supabase-auth.js"></script></body></html>
