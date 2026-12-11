@@ -27,3 +27,11 @@
 - `viewer` and parishioner-facing public pages are view-only.
 - Announcements, events/posts, Mass schedules, and other admin-managed sections are intended to be edited from admin pages only.
 - This is a front-end control. Before using real parish data, create/migrate each content table in Supabase and apply RLS policies that allow writes only to admins. Hiding buttons or checking localStorage alone is not database security.
+
+
+## Password recovery and deployment notes (v2)
+- Password recovery is requested from `public_login.html` and uses Supabase Auth `resetPasswordForEmail`.
+- Supabase Authentication > URL Configuration must include `https://sakura00-tech.github.io/Batingaw/public_login.html` in Redirect URLs.
+- Configure a valid SMTP provider in Supabase if recovery messages are not delivered; the browser cannot force email delivery.
+- The recovery link returns to `public_login.html`, where the user can set a new password.
+- The Admin dashboard validates the current Supabase session and profile role; it no longer redirects based only on a stale localStorage session.
