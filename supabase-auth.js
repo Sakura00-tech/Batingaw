@@ -58,6 +58,70 @@
     }
   }
 
+  // Parishioner registration: this function is called by public_register.html.
+  window.stAugRegister = async function () {
+    const name = (document.getElementById('regName')?.value || '').trim();
+    const email = (document.getElementById('regEmail')?.value || '').trim().toLowerCase();
+    const password = document.getElementById('regPassword')?.value || '';
+    const confirm = document.getElementById('regConfirm')?.value || '';
+    const btn = document.getElementById('registerBtn');
+
+    if (!name || !email || !password || !confirm) {
+      message('Please complete all fields.','error'); return;
+    }
+    if (password.length < 8) {
+      message('Password must be at least 8 characters.','error'); return;
+    }
+    if (password !== confirm) {
+      message('Passwords do not match. Please check both password fields.','error'); return;
+    }
+
+    if (btn) { btn.disabled = true; btn.textContent = 'Creating account…'; }
+    try {
+      const sb = await ready;
+      const { data, error } = await sb.auth.signUp({
+        email,
+        password,
+        options: {
+          data: { full_name: name },
+          emailRedirectTo: SUPABASE_REDIRECT
+        }
+      });
+      if (error) throw error;
+
+      // Supabase may require email confirmation. In that case there is no session yet.
+      if (data.session && data.user) {
+        try {
+          const profile = await profileFor(data.user);
+          rememberSession(data.user, profile);
+          return;
+        } catch (profileError) {
+          message('Your account was created, but the profile could not be loaded: ' +
+            (profileError.message || 'Check the profiles table permissions and signup trigger.'), 'error');
+          return;
+        }
+      }
+
+      message('Registration submitted successfully. Please check ' + email +
+        ' and confirm your email before logging in. If the email does not arrive, check Spam/Junk and your Supabase email settings.');
+      const form = document.querySelector('form');
+      if (form) form.reset();
+    } catch (e) {
+      const raw = e?.message || 'Unknown registration error.';
+      let friendly = raw;
+      if (/already registered|already been registered|user already registered/i.test(raw)) {
+        friendly = 'This email is already registered. Please use Log in or Forgot Password.';
+      } else if (/profiles|permission denied|row-level security|rls/i.test(raw)) {
+        friendly = 'Supabase could not create or read the parishioner profile. Check the profiles table grants, RLS policy, and on_auth_user_created trigger. Details: ' + raw;
+      } else if (/fetch|network|failed to load/i.test(raw)) {
+        friendly = 'Could not connect to Supabase. Check your internet connection and Supabase project URL/key. Details: ' + raw;
+      }
+      message('Registration failed: ' + friendly, 'error');
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = 'Create account'; }
+    }
+  };
+
   window.userLogin = async function () {
     const email=(document.getElementById('userLogin')?.value||'').trim().toLowerCase();
     const password=document.getElementById('userPass')?.value||'';
