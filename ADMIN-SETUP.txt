@@ -1,0 +1,9 @@
+BATINGAW ADMIN ACCOUNT SETUP
+
+1. Do not share your password in chat or put it in SQL/source code.
+2. If you already registered the intended email, keep using that account. If not, register it at public_register.html and confirm the email.
+3. After running supabase-setup.sql, run the Admin promotion SQL from README-SUPABASE.md with the exact email address.
+4. Verify that the query returns role = admin.
+5. Sign out, sign in again, and test the Admin Dashboard.
+
+This ZIP cannot create a Supabase Auth user directly because creating users requires privileged server-side credentials. Do not put the service_role key in the website. The safe process is to register through Supabase Auth and promote the matching profile using SQL Editor.
