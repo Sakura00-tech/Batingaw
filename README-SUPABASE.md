@@ -2,7 +2,7 @@
 
 ## Included
 - Green / white / light-green visual theme and existing page animations.
-- Supabase project URL + browser-safe publishable key in `supabase-config.js`.
+- Supabase project URL + browser-safe publishable key must be added to `supabase-config.js` after creating your own project.
 - Supabase Auth email/password login, parishioner sign-up, and password reset email.
 - `supabase-setup.sql` creates `profiles`, assigns new users the `parishioner` role, and enables RLS.
 - Existing UI pages remain as they were; not every page's records have been migrated to Supabase.
@@ -35,3 +35,19 @@
 - Configure a valid SMTP provider in Supabase if recovery messages are not delivered; the browser cannot force email delivery.
 - The recovery link returns to `public_login.html`, where the user can set a new password.
 - The Admin dashboard validates the current Supabase session and profile role; it no longer redirects based only on a stale localStorage session.
+
+
+## Production security update
+- Run `supabase-production-setup.sql` in the Supabase SQL Editor. It creates/updates the profiles foundation, a private `cemetery_records` table with owner/admin RLS, and an admin-managed `parish_content` table.
+- `cemetery-supabase.js` replaces browser-local cemetery storage on the public Home page and Admin Requests page. A parishioner can insert only their own row and read only their own records; admins can read/update/delete all rows.
+- `admin_content.html` is the admin-only content manager for announcements, posts, events, and prayers. Public announcements, events, and prayers are loaded read-only from Supabase.
+- New accounts always receive `parishioner`; role escalation is not available in the registration form. Promote the first administrator using `ADMIN-ACCOUNT-SETUP.txt` after the intended account is registered.
+- The CSS includes subtle motion and hover polish while retaining the green/white theme and respecting reduced-motion accessibility preferences.
+
+## Before using with real client data
+1. Run the production SQL and verify the policies in Supabase.
+2. Register and promote the real admin account.
+3. Test two separate parishioner accounts: each must see only their own cemetery rows. Test admin access separately.
+4. Existing `localStorage` demo data is not automatically migrated. Import only verified records after making a backup.
+5. Other modules such as service requests, donations, notifications, gallery, mass schedules, and some admin lists still contain legacy localStorage/static behavior and need their own table migration before those modules can be considered fully production-backed.
+6. Test email confirmation, password reset, and GitHub Pages redirects in the actual Supabase project before client handover.

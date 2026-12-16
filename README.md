@@ -1,26 +1,19 @@
-# St. Augustine Parish — Flat Public + Admin Project
+# Batingaw — Supabase setup package
 
-All page files are placed directly in this package root — no `admin/` or `public/` folders.
+This package contains the existing Batingaw parish website files and the added Supabase security foundation.
 
-Public pages use the `public_` prefix. Admin pages use the `admin_` prefix so every HTML file can appear together without filename collisions.
+## Important status
+- A Supabase project has NOT yet been created or connected.
+- `supabase-config.js` intentionally contains placeholders. Add the Project URL and browser-safe publishable key from your own Supabase project before running the site.
+- The first administrator email prepared in `ADMIN-ACCOUNT-SETUP.txt` is `vcy25baliwag0@gmail.com`. You must register that email yourself and then promote its profile using the SQL instructions.
+- No password is included or generated.
 
-Admin: `admin_admin-login.html`
-Admin History: `admin_history.html`
-Public: `public_index.html`
+## Setup order
+1. Follow `ADMIN-ACCOUNT-SETUP.txt` to create a Supabase project and configure the website.
+2. Run `supabase-production-setup.sql` in Supabase SQL Editor.
+3. Register the first admin email, confirm it, and run the admin promotion query.
+4. Test with two ordinary accounts and one admin account before entering real client data.
+5. Review `README-SUPABASE.md` for the modules that still need migration from localStorage/static content.
 
-This is a front-end/UI project. Demo content is intentionally non-official.
-
-Typography: Arial for general UI; Times New Roman for formal/serif headings.
-
-
-Login/Logout History: Admin Login records the login time in browser localStorage. The Sign Out link records logout time. Open Admin > History to view the records.
-
-
-## Updated Login Accounts
-Only one login page is used: `public_login.html`.
-
-- Public/User: `parishioner@staaugustine.com` / `Parishioner123`
-- Admin: `admin` / `admin123` — full admin access
-- View Only: `viewer` / `viewer123` — can open admin pages but editing controls are disabled
-
-This remains a front-end prototype using browser localStorage.
+## Security
+Never expose a Supabase `service_role` key or secret key in frontend code. Use the publishable/anon key with Row Level Security enabled. Existing demo/localStorage data is not automatically migrated.

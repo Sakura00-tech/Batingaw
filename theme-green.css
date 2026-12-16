@@ -32,3 +32,19 @@ hr { border-color:#dcebe0 !important; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
 }
+
+
+/* Refined motion system: confident, subtle, and professional. */
+@keyframes btg-rise-in { from { opacity:0; transform:translateY(14px) scale(.99); } to { opacity:1; transform:translateY(0) scale(1); } }
+@keyframes btg-soft-glow { 0%,100% { box-shadow:0 10px 28px rgba(23,107,69,.08); } 50% { box-shadow:0 14px 34px rgba(23,107,69,.15); } }
+@keyframes btg-shimmer { 0% { background-position:180% 0; } 100% { background-position:-180% 0; } }
+.hero, .section, .card, .quick, .content-card { animation:btg-rise-in .58s cubic-bezier(.2,.75,.25,1) both; }
+.section:nth-of-type(2) { animation-delay:.06s; }
+.section:nth-of-type(3) { animation-delay:.12s; }
+.section:nth-of-type(4) { animation-delay:.18s; }
+.card:hover, .quick:hover { transform:translateY(-3px); box-shadow:0 16px 34px rgba(23,107,69,.13); transition:transform .24s ease,box-shadow .24s ease; }
+.hero { background-size:180% 180% !important; animation:btg-rise-in .6s ease both,btg-shimmer 16s ease-in-out infinite alternate; }
+.btn:focus-visible, button:focus-visible, a:focus-visible { outline:3px solid #c6a54b !important; outline-offset:3px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important; }
+}

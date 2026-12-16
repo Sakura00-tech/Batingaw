@@ -1,0 +1,45 @@
+BATINGAW — FIRST ADMIN ACCOUNT SETUP
+
+Admin email prepared for this deployment:
+vcy25baliwag0@gmail.com
+
+IMPORTANT: No Supabase project has been created/connected yet. This file does NOT create an account automatically.
+
+A. CREATE YOUR SUPABASE PROJECT
+1. Sign in at https://supabase.com/dashboard.
+2. Create a new organization if Supabase asks for one.
+3. Select New project.
+4. Name it Batingaw (or your preferred project name).
+5. Set a strong database password and store it safely outside the code.
+6. Choose a region close to your users (for the Philippines, choose the nearest available Asia-Pacific region).
+7. Wait until the project is ready.
+
+B. CONNECT THE WEBSITE
+1. In Supabase Dashboard, open Project Settings > API Keys (or API, depending on dashboard layout).
+2. Copy the Project URL and the publishable key (or legacy anon key).
+3. Paste those two values into supabase-config.js.
+4. NEVER use or expose the service_role key or any secret key in browser JavaScript or GitHub.
+5. In Authentication > URL Configuration, set the Site URL to your deployed website URL.
+6. Add your deployed login URL to the Redirect URLs list.
+
+C. CREATE THE FIRST ADMIN
+1. Deploy the site only after adding your own Supabase URL and publishable key.
+2. Open public_register.html and register with vcy25baliwag0@gmail.com.
+3. Choose your own strong password on the registration page. Do not send it to anyone.
+4. Confirm the email if email confirmation is enabled.
+5. In Supabase Dashboard > SQL Editor, run supabase-production-setup.sql first.
+6. Then run this promotion query:
+
+update public.profiles p
+set role = 'admin', updated_at = now()
+from auth.users u
+where p.id = u.id
+  and lower(u.email) = lower('vcy25baliwag0@gmail.com');
+
+7. Sign out and sign in again. The account should route to admin_dashboard.html.
+
+SECURITY
+- Public registration always creates a parishioner role. It cannot create an admin.
+- Never store passwords in SQL, HTML, JavaScript, GitHub, or chat.
+- Keep RLS enabled. Do not use real cemetery/client data until the policies have been tested with two separate user accounts and the admin account.
+- Existing localStorage/demo data is not migrated automatically.
